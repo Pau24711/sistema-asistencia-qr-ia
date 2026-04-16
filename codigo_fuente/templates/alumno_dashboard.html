@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del Alumno - Asistencia QR</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            background: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* Encabezado con gradiente */
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0 0 20px 20px;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        /* Tarjetas de estadísticas */
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            height: 100%;
+            border: none;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+        .stat-icon {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.75rem;
+        }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 0.25rem;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        /* Pestañas modernas */
+        .nav-tabs {
+            border-bottom: none;
+            gap: 0.5rem;
+        }
+        .nav-tabs .nav-link {
+            color: #495057;
+            font-weight: 600;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 40px;
+            transition: all 0.2s;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .nav-tabs .nav-link i {
+            margin-right: 8px;
+        }
+        .nav-tabs .nav-link.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102,126,234,0.3);
+        }
+        .nav-tabs .nav-link:not(.active):hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+        }
+        /* Tarjetas de contenido */
+        .card-custom {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        .card-header-custom {
+            background: white;
+            border-bottom: 2px solid #f0f2f5;
+            padding: 1rem 1.5rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .card-header-custom i {
+            margin-right: 8px;
+            color: #667eea;
+        }
+        /* Botones con gradiente */
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-gradient:hover {
+            transform: scale(1.02);
+            color: white;
+            box-shadow: 0 5px 10px rgba(102,126,234,0.4);
+        }
+        .btn-outline-gradient {
+            border: 1px solid #667eea;
+            color: #667eea;
+            border-radius: 40px;
+            padding: 8px 20px;
+            transition: all 0.2s;
+            background: transparent;
+        }
+        .btn-outline-gradient:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+        }
+        /* Badge de asistencia */
+        .badge-asistio {
+            background-color: #28a745;
+            border-radius: 30px;
+            padding: 6px 12px;
+            font-weight: 500;
+        }
+        /* Tarjeta de participación */
+        .participacion-card {
+            border-left: 4px solid #667eea;
+            margin-bottom: 1rem;
+            transition: 0.2s;
+            border-radius: 12px;
+        }
+        .participacion-card:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+        /* Lista de cursos */
+        .list-group-item-custom {
+            border: none;
+            border-radius: 15px !important;
+            margin-bottom: 8px;
+            background: white;
+            transition: 0.2s;
+        }
+        .list-group-item-custom:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+        /* Tabla */
+        .table-custom th {
+            background: #f8f9fa;
+            font-weight: 600;
+            border-top: none;
+        }
+        .table-custom td {
+            vertical-align: middle;
+        }
+        /* Animación para el resultado de IA */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        #resultadoIA {
+            animation: fadeIn 0.3s ease-out;
+        }
+        /* Footer o detalles */
+        .text-muted a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        .text-muted a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Encabezado mejorado -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0"><i class="fas fa-user-graduate me-2"></i>Hola, {{ nombre }}</h2>
+                    <p class="mb-0 opacity-75">Bienvenido a tu panel de control</p>
+                </div>
+                <a href="/logout" class="btn btn-light rounded-pill px-4">
+                    <i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Tarjetas de resumen mejoradas -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+                    <div class="stat-number">{{ cursos|length }}</div>
+                    <div class="stat-label">Cursos inscritos</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                    <div class="stat-number">{{ total_asistencias }}</div>
+                    <div class="stat-label">Asistencias totales</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-star"></i></div>
+                    <div class="stat-number">{{ promedio_notas|round(1) if promedio_notas else 'N/A' }}</div>
+                    <div class="stat-label">Promedio de notas</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestañas modernas -->
+        <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="cursos-tab" data-bs-toggle="tab" data-bs-target="#cursos" type="button" role="tab">
+                    <i class="fas fa-chalkboard"></i> Mis Cursos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="asistencias-tab" data-bs-toggle="tab" data-bs-target="#asistencias" type="button" role="tab">
+                    <i class="fas fa-clock"></i> Últimas Asistencias
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="participaciones-tab" data-bs-toggle="tab" data-bs-target="#participaciones" type="button" role="tab">
+                    <i class="fas fa-comments"></i> Mis Participaciones
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- Pestaña: Cursos -->
+            <div class="tab-pane fade show active" id="cursos" role="tabpanel">
+                <div class="card-custom">
+                    <div class="card-header-custom">
+                        <i class="fas fa-qrcode"></i> Inscribirse a un curso
+                    </div>
+                    <div class="card-body">
+                        <form action="/inscribirse" method="post" class="row g-2 align-items-end">
+                            <div class="col-md-8">
+                                <input type="text" class="form-control" name="codigo" placeholder="Código del curso (ej. a1b2c3d4)" required>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-gradient w-100">
+                                    <i class="fas fa-plus-circle me-2"></i>Inscribirme
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card-custom">
+                    <div class="card-header-custom">
+                        <i class="fas fa-list"></i> Mis cursos
+                    </div>
+                    <div class="card-body">
+                        {% if cursos %}
+                            <div class="list-group">
+                                {% for curso in cursos %}
+                                <div class="list-group-item list-group-item-custom d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <i class="fas fa-chalkboard-user me-2 text-primary"></i>
+                                        <strong>{{ curso.nombre }}</strong>
+                                        <span class="badge bg-secondary ms-2">Código: {{ curso.codigo_inscripcion }}</span>
+                                    </div>
+                                    <a href="{{ url_for('alumno_curso_detalle', curso_id=curso.id) }}" class="btn btn-sm btn-outline-gradient">
+                                        Ver detalles <i class="fas fa-arrow-right ms-1"></i>
+                                    </a>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-info mb-0">No estás inscrito en ningún curso. Pídele el código a tu profesor.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña: Asistencias -->
+            <div class="tab-pane fade" id="asistencias" role="tabpanel">
+                <div class="card-custom">
+                    <div class="card-header-custom">
+                        <i class="fas fa-qrcode"></i> Registrar asistencia
+                    </div>
+                    <div class="card-body">
+                        <p>Para registrar asistencia, escanea el código QR que muestra el profesor en clase.</p>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i> Recuerda que solo puedes registrar una asistencia por día.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-custom">
+                    <div class="card-header-custom">
+                        <i class="fas fa-history"></i> Últimas asistencias
+                    </div>
+                    <div class="card-body">
+                        {% if asistencias_recientes %}
+                            <div class="table-responsive">
+                                <table class="table table-hover table-custom">
+                                    <thead>
+                                        <tr>
+                                            <th>Fecha</th>
+                                            <th>Curso</th>
+                                            <th>Sesión</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for a in asistencias_recientes %}
+                                        <tr>
+                                            <td>{{ a.fecha.strftime('%d/%m/%Y %H:%M') }}</td>
+                                            <td><i class="fas fa-chalkboard me-1"></i> {{ a.curso_nombre }}</td>
+                                            <td>{{ a.sesion_titulo }}</td>
+                                            <td><span class="badge badge-asistio"><i class="fas fa-check-circle me-1"></i>Asistió</span></td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="text-center mt-3">
+                                <a href="{{ url_for('alumno_historial_asistencias') }}" class="btn btn-outline-gradient">
+                                    <i class="fas fa-eye me-2"></i>Ver historial completo
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-secondary mb-0">Aún no has registrado asistencias. Escanea un QR en clase.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestaña: Participaciones -->
+            <div class="tab-pane fade" id="participaciones" role="tabpanel">
+                <div class="card-custom">
+                    <div class="card-header-custom">
+                        <i class="fas fa-microphone-alt"></i> Nueva participación
+                    </div>
+                    <div class="card-body">
+                        <form id="participacionForm">
+                            <div class="mb-3">
+                                <label class="form-label"><i class="fas fa-hashtag me-2"></i>ID de la sesión</label>
+                                <input type="text" class="form-control" name="sesion_id" placeholder="Ej: 1, 2, 3..." required>
+                                <div class="form-text text-muted">Pregunta al profesor el ID de la sesión activa.</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label"><i class="fas fa-comment me-2"></i>Resumen de tu participación</label>
+                                <textarea class="form-control" name="texto" rows="4" placeholder="Describe lo que dijiste en clase..." required></textarea>
+                            </div>
+                            <div class="d-flex gap-2 mb-3">
+                                <button type="submit" class="btn btn-gradient">
+                                    <i class="fas fa-robot me-2"></i>Evaluar con IA
+                                </button>
+                                <button type="button" id="grabarVoz" class="btn btn-outline-secondary">
+                                    <i class="fas fa-microphone me-2"></i>Hablar
+                                </button>
+                            </div>
+                        </form>
+                        <div id="resultadoIA" class="mt-3 alert alert-info" style="display:none;"></div>
+                    </div>
+                </div>
+
+                <div class="card-custom">
+                    <div class="card-header-custom">
+                        <i class="fas fa-comments"></i> Participaciones recientes
+                    </div>
+                    <div class="card-body">
+                        {% if participaciones_recientes %}
+                            {% for p in participaciones_recientes %}
+                            <div class="participacion-card p-3 bg-white rounded shadow-sm">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong><i class="fas fa-chalkboard me-1"></i> {{ p.sesion_titulo }}</strong>
+                                        <div class="text-muted small"><i class="fas fa-calendar-alt me-1"></i> {{ p.fecha.strftime('%d/%m/%Y %H:%M') }}</div>
+                                    </div>
+                                    <span class="badge bg-primary rounded-pill">Nota: {{ p.nota }}/10</span>
+                                </div>
+                                <p class="mt-2 mb-1">{{ p.texto[:150] }}{% if p.texto|length > 150 %}...{% endif %}</p>
+                                <small class="text-muted"><i class="fas fa-comment-dots me-1"></i> {{ p.retroalimentacion }}</small>
+                            </div>
+                            {% endfor %}
+                            <div class="text-center mt-3">
+                                <a href="{{ url_for('alumno_historial_participaciones') }}" class="btn btn-outline-gradient">
+                                    <i class="fas fa-history me-2"></i>Ver historial completo
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-secondary mb-0">Aún no has enviado participaciones. ¡Anímate a participar!</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Envío del formulario de participación
+        $('#participacionForm').on('submit', function(e) {
+            e.preventDefault();
+            $('#resultadoIA').show().removeClass('alert-danger').addClass('alert-info').html('<i class="fas fa-spinner fa-spin me-2"></i> Evaluando con IA, por favor espera...');
+            $.post('/enviar_participacion', $(this).serialize(), function(data) {
+                $('#resultadoIA').html(`
+                    <i class="fas fa-check-circle me-2"></i> <strong>Nota obtenida: ${data.nota}/10</strong><br>
+                    <hr>
+                    <div style="white-space: pre-line;">${data.retroalimentacion}</div>
+                `);
+                setTimeout(() => location.reload(), 4000);
+            }).fail(function() { 
+                $('#resultadoIA').show().removeClass('alert-info').addClass('alert-danger').html('<i class="fas fa-exclamation-triangle me-2"></i> Error al evaluar. Intenta de nuevo.'); 
+            });
+        });
+
+        // Reconocimiento de voz mejorado
+        const grabarBtn = document.getElementById('grabarVoz');
+        const textoArea = document.querySelector('textarea[name="texto"]');
+        let recognition = null;
+
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.lang = 'es-ES';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = function() {
+                grabarBtn.innerHTML = '<i class="fas fa-microphone-slash me-2"></i>Escuchando...';
+                grabarBtn.disabled = true;
+            };
+
+            recognition.onend = function() {
+                grabarBtn.innerHTML = '<i class="fas fa-microphone me-2"></i>Hablar';
+                grabarBtn.disabled = false;
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                textoArea.value = transcript;
+                // Pequeña animación: cambiar color del borde
+                textoArea.style.border = '2px solid #28a745';
+                setTimeout(() => textoArea.style.border = '', 1000);
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Error de reconocimiento:', event.error);
+                alert('Error al reconocer la voz: ' + event.error);
+                grabarBtn.innerHTML = '<i class="fas fa-microphone me-2"></i>Hablar';
+                grabarBtn.disabled = false;
+            };
+
+            grabarBtn.addEventListener('click', () => {
+                if (recognition) recognition.start();
+            });
+        } else {
+            grabarBtn.disabled = true;
+            grabarBtn.title = 'Tu navegador no soporta reconocimiento de voz (usa Chrome, Edge o Safari)';
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

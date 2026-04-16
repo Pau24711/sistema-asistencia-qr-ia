@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Historial de sesiones - {{ curso.nombre }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .sesion { border-left: 4px solid #0d6efd; padding-left: 1rem; margin-bottom: 1.5rem; }
+        .table-responsive { overflow-x: auto; }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Historial de sesiones: {{ curso.nombre }}</h1>
+            <a href="{{ url_for('profesor_dashboard') }}" class="btn btn-secondary">Volver al dashboard</a>
+        </div>
+        <p class="text-muted">Total de sesiones: {{ sesiones|length }}</p>
+        {% if sesiones %}
+            {% for sesion in sesiones %}
+            <div class="sesion card p-3 mb-3">
+                <div class="d-flex justify-content-between">
+                    <h5 class="mb-2">{{ sesion.titulo }}</h5>
+                    <small class="text-muted">ID: {{ sesion.id }} | Creada: {{ sesion.fecha.strftime('%d/%m/%Y %H:%M') if sesion.fecha else sesion.fecha }}</small>
+                </div>
+                <div class="mt-2">
+                    <strong>Asistencias registradas:</strong>
+                    {% if sesion.asistentes %}
+                    <div class="table-responsive mt-2">
+                        <table class="table table-sm table-striped">
+                            <thead>
+                                <tr><th>Alumno</th><th>Fecha/Hora</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for a in sesion.asistentes %}
+                                <tr><td>{{ a.nombre }}</td><td>{{ a.timestamp.strftime('%d/%m/%Y %H:%M:%S') if a.timestamp else a.timestamp }}</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No hay asistencias registradas en esta sesión.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info">No hay sesiones para este curso aún.</div>
+        {% endif %}
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

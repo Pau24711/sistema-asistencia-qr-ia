@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel del Profesor - Asistencia QR</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            background: #f0f2f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* Encabezado con gradiente */
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 0 0 20px 20px;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        /* Tarjetas de estadísticas (opcional, si quieres agregar métricas) */
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+            height: 100%;
+            border: none;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-icon {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+        }
+        /* Tarjeta para crear curso */
+        .card-custom {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+        .card-header-custom {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 1rem 1.5rem;
+            font-weight: 600;
+            border: none;
+        }
+        .card-header-custom i {
+            margin-right: 8px;
+        }
+        /* Cursos colapsables (details) */
+        details.card {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            background: white;
+        }
+        details.card summary {
+            cursor: pointer;
+            list-style: none;
+            padding: 1rem 1.5rem;
+            background: white;
+            border-radius: 20px;
+            transition: background 0.2s;
+        }
+        details.card summary::-webkit-details-marker {
+            display: none;
+        }
+        details.card summary:hover {
+            background: #f8f9fa;
+        }
+        details.card .card-header {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 0;
+        }
+        .curso-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .curso-badge {
+            background: #e9ecef;
+            color: #495057;
+            border-radius: 30px;
+            padding: 4px 12px;
+            font-size: 0.8rem;
+        }
+        /* Sesiones */
+        .sesion {
+            border-left: 4px solid #667eea;
+            padding-left: 1rem;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            transition: 0.2s;
+        }
+        .sesion:hover {
+            background: #f8f9fa;
+            padding-left: 1.2rem;
+        }
+        /* Tabla */
+        .table-custom th {
+            background: #f8f9fa;
+            font-weight: 600;
+            border-top: none;
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            color: white;
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-gradient:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 10px rgba(102,126,234,0.4);
+            color: white;
+        }
+        .btn-outline-gradient {
+            border: 1px solid #667eea;
+            color: #667eea;
+            border-radius: 40px;
+            padding: 8px 20px;
+            transition: all 0.2s;
+            background: transparent;
+        }
+        .btn-outline-gradient:hover {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: transparent;
+        }
+        .qr-box {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border: 1px solid #e9ecef;
+        }
+        .footer-export {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        .badge-asistencia {
+            background-color: #28a745;
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Encabezado con gradiente -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0"><i class="fas fa-chalkboard-user me-2"></i>Bienvenido, {{ nombre }}</h2>
+                    <p class="mb-0 opacity-75">Panel de control del profesor</p>
+                </div>
+                <a href="/logout" class="btn btn-light rounded-pill px-4">
+                    <i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Tarjeta para crear curso (mejorada) -->
+        <div class="card-custom">
+            <div class="card-header-custom">
+                <i class="fas fa-plus-circle"></i> Crear nuevo curso
+            </div>
+            <div class="card-body">
+                <form action="/crear_curso" method="post" class="row g-3">
+                    <div class="col-md-5">
+                        <input type="text" class="form-control" name="nombre" placeholder="Nombre del curso" required>
+                    </div>
+                    <div class="col-md-5">
+                        <input type="text" class="form-control" name="descripcion" placeholder="Descripción (opcional)">
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-gradient w-100">
+                            <i class="fas fa-save me-2"></i>Crear
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Listado de cursos -->
+        <h3 class="mb-3"><i class="fas fa-book me-2 text-primary"></i>Mis cursos</h3>
+        {% if cursos %}
+            {% for curso in cursos %}
+            <!-- Curso colapsable con diseño moderno -->
+            <details class="card" {% if loop.first %}open{% endif %}>
+                <summary class="card-header bg-white p-3">
+                    <div class="curso-header">
+                        <div>
+                            <strong><i class="fas fa-graduation-cap me-2 text-primary"></i>{{ curso.nombre }}</strong>
+                            <span class="curso-badge ms-2"><i class="fas fa-key me-1"></i>Código: {{ curso.codigo }}</span>
+                        </div>
+                        <span class="text-primary"><i class="fas fa-chevron-down"></i></span>
+                    </div>
+                </summary>
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        <button class="btn btn-gradient btn-sm" onclick="mostrarQR({{ curso.id }}, '{{ curso.nombre }}')">
+                            <i class="fas fa-qrcode me-2"></i>Generar QR para nueva sesión
+                        </button>
+                        {% if curso.tiene_mas_sesiones %}
+                        <a href="{{ url_for('historial_sesiones', curso_id=curso.id) }}" class="btn btn-outline-gradient btn-sm">
+                            <i class="fas fa-history me-2"></i>Ver todas las {{ curso.total_sesiones }} sesiones
+                        </a>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="h6 fw-bold mb-3"><i class="fas fa-calendar-alt me-2 text-primary"></i>Sesiones</h5>
+                    {% if curso.sesiones %}
+                        {% for sesion in curso.sesiones %}
+                        <div class="sesion">
+                            <div class="d-flex flex-wrap justify-content-between align-items-start">
+                                <div>
+                                    <strong><i class="fas fa-video me-1 text-primary"></i>{{ sesion.titulo }}</strong>
+                                    <span class="text-muted ms-2 small">ID: {{ sesion.id }}</span>
+                                </div>
+                                <small class="text-muted"><i class="fas fa-clock me-1"></i>{{ sesion.fecha.strftime('%d/%m/%Y %H:%M') if sesion.fecha else sesion.fecha }}</small>
+                            </div>
+                            <div class="mt-2">
+                                <h6 class="h6 fw-semibold"><i class="fas fa-users me-1"></i>Asistencias registradas:</h6>
+                                {% if sesion.asistentes %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-hover table-custom">
+                                        <thead>
+                                            <tr>
+                                                <th>Alumno</th>
+                                                <th>Fecha/Hora</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for a in sesion.asistentes %}
+                                            <tr>
+                                                <td><i class="fas fa-user-graduate me-1"></i>{{ a.nombre }}</td>
+                                                <td><i class="fas fa-calendar-check me-1"></i>{{ a.timestamp.strftime('%d/%m/%Y %H:%M:%S') if a.timestamp else a.timestamp }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {% else %}
+                                <p class="text-muted small"><i class="fas fa-info-circle me-1"></i>No hay asistencias registradas aún.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted"><i class="fas fa-exclamation-triangle me-1"></i>No hay sesiones para este curso. Genera un QR arriba.</p>
+                    {% endif %}
+                </div>
+            </details>
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-info shadow-sm rounded-4">
+                <i class="fas fa-info-circle me-2"></i>No tienes cursos aún. Crea uno arriba.
+            </div>
+        {% endif %}
+
+        <!-- Área de QR generado -->
+        <div id="qrResult" class="qr-box mt-4"></div>
+
+        <!-- Exportar reporte -->
+        <div class="footer-export">
+            <a href="/exportar_excel" class="btn btn-gradient btn-lg px-5">
+                <i class="fas fa-file-excel me-2"></i>Descargar Excel (Reporte completo)
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function mostrarQR(cursoId, cursoNombre) {
+            let titulo = prompt("Título de la sesión (ej. Clase 1)", "Sesión " + new Date().toLocaleString());
+            if (!titulo) return;
+            let duracion = prompt("Duración en minutos (ej. 15)", "15");
+            if (!duracion) return;
+            $('#qrResult').html('<div class="text-info"><i class="fas fa-spinner fa-spin me-2"></i>Generando código QR, espere...</div>');
+            $.post('/crear_sesion', { curso_id: cursoId, titulo: titulo, duracion: duracion }, function(data) {
+                let expira = new Date(data.expira);
+                let ahora = new Date();
+                let minutosValidos = Math.round((expira - ahora) / 60000);
+                $('#qrResult').html(`
+                    <div class="alert alert-success text-start">
+                        <h5 class="alert-heading"><i class="fas fa-check-circle me-2"></i>QR generado correctamente</h5>
+                        <p><strong>Válido por ${minutosValidos} minutos</strong> (hasta ${expira.toLocaleString()})</p>
+                        <div class="text-center my-3">
+                            <img src="data:image/png;base64,${data.qr_base64}" class="img-fluid border p-2 bg-white rounded" style="max-width:250px;">
+                        </div>
+                        <p><strong><i class="fas fa-key me-1"></i>Código interno:</strong> <code>${data.codigo}</code></p>
+                        <p><strong><i class="fas fa-link me-1"></i>URL para compartir:</strong> <a href="${window.location.origin}/registrar_asistencia?token=${data.codigo}" target="_blank">${window.location.origin}/registrar_asistencia?token=${data.codigo}</a></p>
+                        <hr>
+                        <p class="small mb-0 text-muted">El QR permanecerá aquí hasta que generes otro o recargues la página.</p>
+                    </div>
+                `);
+            }).fail(function() { 
+                $('#qrResult').html('<div class="alert alert-danger"><i class="fas fa-exclamation-triangle me-2"></i>Error al generar sesión. Verifica que el servidor esté corriendo.</div>');
+            });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

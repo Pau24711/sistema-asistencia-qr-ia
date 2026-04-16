@@ -1,0 +1,1 @@
+"Esta carpeta está reservada para conjuntos de datos de ejemplo. En este proyecto no se requieren datos externos, pero se incluye como parte de la estructura."

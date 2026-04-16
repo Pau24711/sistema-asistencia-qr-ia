@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sesiones del curso - {{ curso.nombre }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f2f5; }
+        .asistio-si { color: green; font-weight: bold; }
+        .asistio-no { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Sesiones de {{ curso.nombre }}</h1>
+            <a href="{{ url_for('alumno_curso_detalle', curso_id=curso.id) }}" class="btn btn-secondary">Volver al curso</a>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                Todas las sesiones (ordenadas por fecha descendente)
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Título</th>
+                                <th>Fecha de creación</th>
+                                <th>¿Asistí?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sesion in sesiones %}
+                            <tr>
+                                <td>{{ sesion.titulo }}</td>
+                                <td>{{ sesion.creado_en.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td class="{% if sesion.asistio %}asistio-si{% else %}asistio-no{% endif %}">
+                                    {% if sesion.asistio %}Sí{% else %}No{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

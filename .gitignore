@@ -1,0 +1,43 @@
+# Entornos virtuales
+venv/
+env/
+ENV/
+
+# Archivos de base de datos
+*.db
+*.sqlite3
+*.db-journal
+
+# Archivos de variables de entorno (claves sensibles)
+.env
+
+# Archivos de caché de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Configuraciones de editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Archivos de logs
+*.log
+
+# Archivos generados por el sistema
+.DS_Store
+Thumbs.db
+
+# Archivos temporales
+*.tmp
+*.temp
+
+# Paquetes de distribución
+dist/
+build/
+*.egg-info/
+
+# Archivos de reportes o datos generados (opcional)
+*.xlsx
